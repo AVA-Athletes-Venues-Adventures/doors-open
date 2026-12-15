@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Doors Open · AVA</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><h1 id="title">Doors Open</h1><span id="ribbon" class="ribbon"></span></div>
+  <p id="sub"></p>
+  <div class="tools"><button type="button" id="back"></button><button type="button" id="show" hidden></button>
+  <label><span id="langLabel" class="vh"></span><select id="lang"></select></label><span id="draftText"></span></div>
+</header>
+<main id="main">
+  <section class="stage">
+    <div id="scene"></div>
+    <div id="guide">
+      <p id="coach" tabindex="-1" aria-live="polite"></p>
+      <div id="sceneButtons"></div>
+      <details id="short" hidden><summary id="shortTitle"></summary><ul id="shortBody"></ul></details>
+    </div>
+    <section id="facts" hidden><h2 id="factsTitle"></h2><p id="roof"></p><div id="factsBody"></div></section>
+  </section>
+  <section id="phone" hidden><p id="phoneTitle"></p><div id="screen"></div></section>
+  <div id="recap"></div>
+</main>
+<p id="toast" role="status" hidden></p>
+<div id="dialog" hidden></div>
+<script src="data/labels.js"></script>
+<script src="i18n/strings.js"></script>
+<script src="js/game.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
