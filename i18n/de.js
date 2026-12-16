@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).de = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).de = { t: {
   'title': 'AVA kennenlernen',
   'practice': 'Übung. Nichts hier ist echt.',
-  'language': 'Sprache',
-  'draftText': 'Übersetzungsentwurf',
   'home': 'Alle Level',
   'back': 'Zurück',
   'use': 'Auswählen',

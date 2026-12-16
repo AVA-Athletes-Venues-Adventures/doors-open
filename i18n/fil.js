@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).fil = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).fil = { t: {
   'title': 'Alamin ang AVA',
   'practice': 'Practice lang ito. Halimbawa lang ang lahat.',
-  'language': 'Wika',
-  'draftText': 'Paunang salin',
   'home': 'Lahat ng level',
   'back': 'Bumalik',
   'use': 'Ito ang piliin',

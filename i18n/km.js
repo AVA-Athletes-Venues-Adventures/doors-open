@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).km = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).km = { t: {
   'title': 'រៀនប្រើ AVA',
   'practice': 'សម្រាប់ហាត់សាក។ គ្មានអ្វីកើតឡើងពិតទេ។',
-  'language': 'ភាសា',
-  'draftText': 'ការបកប្រែព្រាង',
   'home': 'មេរៀនទាំងអស់',
   'back': 'ថយក្រោយ',
   'use': 'ជ្រើសមួយនេះ',

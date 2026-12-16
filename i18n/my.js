@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).my = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).my = { t: {
   'title': 'AVA ကို လေ့လာရန်',
   'practice': 'လေ့ကျင့်ခန်းပါ။ ဒီမှာ ဘာမှ တကယ် မဟုတ်ပါ။',
-  'language': 'ဘာသာစကား',
-  'draftText': 'ဘာသာပြန် မူကြမ်း',
   'home': 'သင်ခန်းစာ အားလုံး',
   'back': 'နောက်သို့',
   'use': 'ဒါကို ရွေးမည်',

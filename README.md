@@ -4,7 +4,7 @@ A short practice game for learning [AVA](https://www.ava-fit.com). Choose what y
 
 **Play:** https://ava-athletes-venues-adventures.github.io/doors-open/
 
-Nothing in the game touches a real AVA account. It has no sign-in, and the game's code collects and stores nothing.
+Nothing in the game touches a real AVA account. It has no sign-in and collects nothing. If you choose a language, your browser remembers that choice.
 
 ## Levels
 
@@ -21,15 +21,15 @@ Every level is open from the start and takes a minute or two. A link can open on
 
 ## Languages
 
-English is complete. Thai, Chinese, Japanese, Korean, Indonesian, Malay, Filipino, Vietnamese, Burmese, Khmer, Hindi, German and Arabic are complete drafts written by AI. No native speaker has checked them yet, so the game shows "Draft translation" in those languages.
+English, Thai, Chinese, Japanese, Korean, Indonesian, Malay, Filipino, Vietnamese, Burmese, Khmer, Hindi, German and Arabic: the same 14 languages and the same language menu as AVA.
 
-To improve a translation, edit its file in `i18n/`. Keep words in `[square brackets]` and `{curly brackets}` unchanged: the game replaces them with AVA's own labels and with numbers. The word between `*stars*` is shown in colour. When a native speaker has approved a file, change its `status` from `draft` to `reviewed`.
+To change a text, edit its file in `i18n/`. Keep words in `[square brackets]` and `{curly brackets}` unchanged: the game replaces them with AVA's own labels and with numbers. The word between `*stars*` is shown in colour.
 
 ## Run it
 
 Open `index.html` in a browser. There is nothing to install.
 
-To pack the game into one file, `dist/learn-ava.html`:
+To make `dist/learn-ava.html` (the whole game in one file) and `dist/learn/` (the folder for www.ava-fit.com/learn):
 
 ```bash
 node tools/build.mjs
@@ -52,4 +52,4 @@ node --test tests/game.test.js
 
 ## Rights
 
-© AVA. All rights reserved. The code is public so that people can play and read it; no open-source licence has been given. The Manrope font in `fonts/` has its own licence, the SIL Open Font License.
+© AVA. All rights reserved. The code is public so that people can play and read it; no open-source licence has been given. The Manrope font in `fonts/` has its own licence, the SIL Open Font License. The flags in `assets/flags/` are from HatScripts circle-flags, MIT License.

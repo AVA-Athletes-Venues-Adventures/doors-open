@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).vi = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).vi = { t: {
   'title': 'Học dùng AVA',
   'practice': 'Bài luyện tập. Mọi thứ ở đây chỉ là ví dụ.',
-  'language': 'Ngôn ngữ',
-  'draftText': 'Bản dịch nháp',
   'home': 'Tất cả các màn',
   'back': 'Quay lại',
   'use': 'Chọn mục này',

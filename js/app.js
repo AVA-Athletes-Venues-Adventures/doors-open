@@ -2,7 +2,9 @@
 (function () {
   const G = window.Game, L = window.AVA_LABELS.labels, S = window.STRINGS;
   const SITE = 'https://www.ava-fit.com';
-  const NAMES = { en: 'English', th: 'ไทย', zh: '中文', ja: '日本語', ko: '한국어', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', fil: 'Filipino', vi: 'Tiếng Việt', my: 'မြန်မာ', km: 'ខ្មែរ', hi: 'हिन्दी', de: 'Deutsch', ar: 'العربية' };
+  // Where the game's files are, so that it works in any folder, also at an address like /learn without a slash at the end.
+  const HERE = (document.currentScript || {}).src, file = (f) => (HERE ? new URL('../' + f, HERE).href.split('?')[0] + new URL(HERE).search : f);
+  const NAMES = { en: 'English', th: 'ไทย', zh: '中文', ja: '日本語', ko: '한국어', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', fil: 'Filipino', vi: 'Tiếng Việt', my: 'မြန်မာ', km: 'ភាសាខ្មែរ', hi: 'हिन्दी', de: 'Deutsch', ar: 'العربية' };
   const $ = (id) => document.getElementById(id);
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const phone = window.matchMedia('(max-width: 859px)');
@@ -26,7 +28,7 @@
   // ---------- pictures ----------
   const P = { back: 'M19 12H5M11 6l-6 6 6 6', go: 'M5 12h14M13 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7.500', pen: 'M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3.500 3.500L8.500 19zM14.500 6l3.500 3.500', undo: 'M4 9h11a5 5 0 0 1 0 10h-4M8 5L4 9l4 4', out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', book: 'M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13', stop: 'M12 8v5M12 16.500v.01M10.300 4.200L2.800 17.300A2 2 0 0 0 4.500 20.300h15a2 2 0 0 0 1.700-3L13.700 4.200a2 2 0 0 0-3.400 0z', spark: 'M12 3l2 6.200a2 2 0 0 0 1.300 1.300L21 12l-5.700 1.500a2 2 0 0 0-1.300 1.300L12 21l-2-6.200a2 2 0 0 0-1.300-1.300L3 12l5.700-1.500A2 2 0 0 0 10 9.200z', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', zoom: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L20 20M10.500 8v5M8 10.500h5' };
   const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-  const photo = (n) => `<img class="ph-${n}" src="${(window.PHOTOS || {})[n] || `assets/${n}.webp`}" alt="" draggable="false">`;
+  const photo = (n) => `<img class="ph-${n}" src="${(window.PHOTOS || {})[n] || file(`assets/${n}.webp`)}" alt="" draggable="false">`;
   // Sixty places, and the people who are too many.
   const places = (full, over = 0, lost = 0) => {
     const dot = (i, c) => `<circle cx="${10 + Math.floor(i / 5) * 13 + (i >= 60 ? 8 : 0)}" cy="${10 + (i % 5) * 13}" r="4.300" fill="${c}"/>`;
@@ -223,8 +225,11 @@
     $('home').setAttribute('aria-label', 'AVA. ' + t('paths'));
     $('where').innerHTML = l ? `<b>${esc(t(l.id + '.t'))}</b><span class="pips" role="img" aria-label="${Math.min(state.at + 1, n)} / ${n}">${Array.from({ length: n }, (_, i) => `<i class="${state.done || i < state.at ? 'did' : i === state.at ? 'cur' : ''}"></i>`).join('')}</span>` : '';
     $('practice').textContent = t('practice');
-    $('langLabel').textContent = t('language');
-    $('draft').textContent = S[lang].status === 'draft' ? t('draftText') : '';
+    $('lang').innerHTML = mark(lang);
+    $('lang').title = NAMES[lang];
+    $('lang').setAttribute('aria-label', `${ava('selectLanguage')}: ${NAMES[lang]} (${lang.toUpperCase()})`);
+    $('langs').setAttribute('aria-label', ava('selectLanguage'));
+    rows().forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
   }
 
   function render(focus) {
@@ -232,7 +237,7 @@
     if (key === shown) { if (state.level) patch(); return; }
     const was = shown.split(',')[0], page = state.level || 'p-' + path; shown = key; nudge = false; changed = performance.now();
     if (state.done) played.add(state.level);
-    document.title = (state.level ? t(state.level + '.t') + ' · ' : path ? plain('path.' + path) + ' · ' : '') + t('title') + ' · AVA';
+    document.title = (state.level ? t(state.level + '.t') + ' · ' : path ? plain('path.' + path) + ' · ' : '') + t('title') + (address() ? ' · AVA' : '');
     top(); scene(state.done);
     $('main').innerHTML = state.level ? levelPage() : path ? pathPage() : home();
     $('main').classList.toggle('new', was !== page);
@@ -309,24 +314,62 @@
   window.addEventListener('resize', settle);
 
   // ---------- languages ----------
+  // The same menu as in AVA: a flag and the code in capitals, then the language's own name.
+  // AVA remembers the language under this name in the browser. At ava-fit.com/learn both share it.
+  const KEPT = 'ava-language';
+  const mark = (l) => `<span class="mark"><img src="${(window.FLAGS || {})[l] || file(`assets/flags/${l}.svg`)}" alt="" width="20" height="20" draggable="false"><span>${l.toUpperCase()}</span></span>`;
+  const rows = () => [...$('langs').children];
+  const opened = () => !$('langs').hidden;
+  function toggle(open, focus) {
+    $('langs').hidden = !open; $('lang').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('langs').style.maxHeight = `${innerHeight - $('lang').getBoundingClientRect().bottom - 24}px`;
+      const on = rows().find((b) => b.dataset.lang === lang); on.focus({ preventScroll: true });
+      $('langs').scrollTop = on.offsetTop + on.offsetHeight - $('langs').clientHeight + 4;
+    } else if (focus) $('lang').focus();
+  }
   const load = (l) => new Promise((ok) => {
     if (S[l]) { ok(true); return; }
     const s = document.createElement('script');
-    s.src = `i18n/${l}.js`; s.onload = () => ok(!!S[l]); s.onerror = () => ok(false);
+    s.src = file(`i18n/${l}.js`); s.onload = () => ok(!!S[l]); s.onerror = () => { s.remove(); ok(false); };
     document.head.append(s);
   });
+  let wish = '';
   async function speak(l) {
-    if (!(await load(l))) l = 'en';
-    lang = l;
-    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-    $('lang').value = l;
+    wish = l;
+    const got = await load(l);
+    if (wish !== l) return false; // another language was chosen while this one was loading
+    if (got) lang = l;
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     render(false);
+    return got;
   }
-  $('lang').innerHTML = Object.keys(NAMES).map((l) => `<option value="${l}">${NAMES[l]}</option>`).join('');
-  $('lang').addEventListener('change', (e) => speak(e.target.value));
+  async function choose(l) {
+    toggle(false, true);
+    if (!(await speak(l))) return;
+    try { localStorage.setItem(KEPT, l); } catch { /* the browser keeps nothing: the choice counts for this visit */ }
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(history.state, '', u); }
+  }
+  $('langs').innerHTML = Object.keys(NAMES).map((l) => `<button type="button" role="menuitemradio" tabindex="-1" data-lang="${l}">${mark(l)}<span lang="${l}">${NAMES[l]}</span>${icon('check')}</button>`).join('');
+  $('lang').addEventListener('click', () => toggle(!opened(), true));
+  $('lang').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); toggle(true); } });
+  $('langs').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) choose(b.dataset.lang); });
+  $('langs').addEventListener('pointermove', (e) => { const b = e.target.closest('[data-lang]'); if (b && e.pointerType === 'mouse') b.focus({ preventScroll: true }); });
+  $('langs').addEventListener('keydown', (e) => {
+    const all = rows(), i = all.indexOf(document.activeElement), n = all.length;
+    const to = { ArrowDown: (i + 1) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); all[to].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); toggle(false, true); }
+    else if (e.key === 'Tab') toggle(false, true);
+    else if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { const k = e.key.toLowerCase(), b = [...all.slice(i + 1), ...all.slice(0, i + 1)].find((x) => x.dataset.lang[0] === k || NAMES[x.dataset.lang][0].toLowerCase() === k); if (b) b.focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (opened() && !e.target.closest('.langbox')) toggle(false); });
+  window.addEventListener('resize', () => { if (opened()) toggle(false); });
   const asked = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
-  const mine = (navigator.languages || []).map((l) => l.toLowerCase().split('-')[0].replace('tl', 'fil')).find((l) => NAMES[l]);
+  let saved = ''; try { saved = localStorage.getItem(KEPT) || ''; } catch { /* nothing kept */ }
+  const mine = (navigator.languages || []).map((l) => l.toLowerCase().split('-')[0].replace(/^tl$/, 'fil')).find((l) => NAMES[l]);
   const first = location.hash.slice(1);
   if (G.LEVELS.some((l) => l.id === first)) { state = G.step(state, { type: 'open', level: first }); path = G.level(state).path; } else if (isPath(first)) path = first.slice(4);
-  speak(NAMES[asked] ? asked : mine || 'en');
+  speak(NAMES[asked] ? asked : NAMES[saved] ? saved : mine || 'en');
 })();

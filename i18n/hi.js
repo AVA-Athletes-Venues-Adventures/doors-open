@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).hi = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).hi = { t: {
   'title': 'AVA सीखें',
   'practice': 'यह अभ्यास है। यहाँ कुछ भी असली नहीं है।',
-  'language': 'भाषा',
-  'draftText': 'अनुवाद का ड्राफ़्ट',
   'home': 'सभी लेवल',
   'back': 'वापस',
   'use': 'यही चुनें',

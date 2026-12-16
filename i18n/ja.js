@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).ja = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).ja = { t: {
   'title': 'AVA を学ぶ',
   'practice': '練習用です。内容はすべて架空です。',
-  'language': '言語',
-  'draftText': '翻訳は下書きです',
   'home': 'レベル一覧',
   'back': '戻る',
   'use': 'これにする',

@@ -152,7 +152,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Accepted - Pay now",
    "requested": "Requested",
    "accepted": "Accepted",
-   "confirmed": "Confirmed"
+   "confirmed": "Confirmed",
+   "selectLanguage": "Select language"
   },
   "th": {
    "eventOrganiser": "ผู้จัดอีเวนต์",
@@ -304,7 +305,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "ได้รับการตอบรับ - ชำระเงินตอนนี้",
    "requested": "ส่งคำขอแล้ว",
    "accepted": "ได้รับการตอบรับ",
-   "confirmed": "ยืนยันแล้ว"
+   "confirmed": "ยืนยันแล้ว",
+   "selectLanguage": "เลือกภาษา"
   },
   "zh": {
    "eventOrganiser": "活动主办方",
@@ -456,7 +458,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "已接受 - 立即付款",
    "requested": "已申请",
    "accepted": "已接受",
-   "confirmed": "已确认"
+   "confirmed": "已确认",
+   "selectLanguage": "选择语言"
   },
   "ja": {
    "eventOrganiser": "イベント主催者",
@@ -608,7 +611,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "承認済み - 今すぐ支払う",
    "requested": "リクエスト済み",
    "accepted": "承認済み",
-   "confirmed": "確定"
+   "confirmed": "確定",
+   "selectLanguage": "言語を選択"
   },
   "ko": {
    "eventOrganiser": "이벤트 주최자",
@@ -760,7 +764,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "승인됨 - 지금 결제",
    "requested": "신청됨",
    "accepted": "승인됨",
-   "confirmed": "확정"
+   "confirmed": "확정",
+   "selectLanguage": "언어 선택"
   },
   "id": {
    "eventOrganiser": "Penyelenggara Acara",
@@ -912,7 +917,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Diterima - Bayar sekarang",
    "requested": "Diajukan",
    "accepted": "Diterima",
-   "confirmed": "Dikonfirmasi"
+   "confirmed": "Dikonfirmasi",
+   "selectLanguage": "Pilih bahasa"
   },
   "ms": {
    "eventOrganiser": "Penganjur Acara",
@@ -1064,7 +1070,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Diterima - Bayar sekarang",
    "requested": "Dimohon",
    "accepted": "Diterima",
-   "confirmed": "Disahkan"
+   "confirmed": "Disahkan",
+   "selectLanguage": "Pilih bahasa"
   },
   "fil": {
    "eventOrganiser": "Organizer ng Event",
@@ -1216,7 +1223,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Tinanggap - Magbayad na",
    "requested": "Na-request",
    "accepted": "Tinanggap",
-   "confirmed": "Kumpirmado"
+   "confirmed": "Kumpirmado",
+   "selectLanguage": "Pumili ng wika"
   },
   "vi": {
    "eventOrganiser": "Người tổ chức sự kiện",
@@ -1368,7 +1376,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Đã chấp nhận - Thanh toán ngay",
    "requested": "Đã yêu cầu",
    "accepted": "Đã chấp nhận",
-   "confirmed": "Đã xác nhận"
+   "confirmed": "Đã xác nhận",
+   "selectLanguage": "Chọn ngôn ngữ"
   },
   "my": {
    "eventOrganiser": "ပွဲ စီစဉ်သူ",
@@ -1520,7 +1529,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "လက်ခံပြီး - ယခုငွေပေးရန်",
    "requested": "တောင်းဆိုပြီး",
    "accepted": "လက်ခံပြီး",
-   "confirmed": "အတည်ပြုပြီး"
+   "confirmed": "အတည်ပြုပြီး",
+   "selectLanguage": "ဘာသာစကား ရွေးရန်"
   },
   "km": {
    "eventOrganiser": "អ្នករៀបចំព្រឹត្តិការណ៍",
@@ -1672,7 +1682,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "បានទទួលយក - បង់ប្រាក់ឥឡូវ",
    "requested": "បានស្នើសុំ",
    "accepted": "បានទទួលយក",
-   "confirmed": "បានបញ្ជាក់"
+   "confirmed": "បានបញ្ជាក់",
+   "selectLanguage": "ជ្រើសរើសភាសា"
   },
   "hi": {
    "eventOrganiser": "इवेंट आयोजक",
@@ -1824,7 +1835,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "स्वीकृत - अभी भुगतान करें",
    "requested": "अनुरोधित",
    "accepted": "स्वीकृत",
-   "confirmed": "कन्फ़र्म"
+   "confirmed": "कन्फ़र्म",
+   "selectLanguage": "भाषा चुनें"
   },
   "de": {
    "eventOrganiser": "Event-Veranstalter",
@@ -1976,7 +1988,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "Angenommen - Jetzt bezahlen",
    "requested": "Angefragt",
    "accepted": "Angenommen",
-   "confirmed": "Bestätigt"
+   "confirmed": "Bestätigt",
+   "selectLanguage": "Sprache auswählen"
   },
   "ar": {
    "eventOrganiser": "منظّم فعاليات",
@@ -2128,7 +2141,8 @@ var AVA_LABELS = {
    "acceptedPayNow": "تم القبول - ادفع الآن",
    "requested": "تم الطلب",
    "accepted": "مقبول",
-   "confirmed": "مؤكد"
+   "confirmed": "مؤكد",
+   "selectLanguage": "اختيار اللغة"
   }
  }
 };

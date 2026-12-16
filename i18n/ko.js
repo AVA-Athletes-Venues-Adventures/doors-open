@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).ko = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).ko = { t: {
   'title': 'AVA 배우기',
   'practice': '연습용이에요. 모두 가상의 내용이에요.',
-  'language': '언어',
-  'draftText': '번역 초안',
   'home': '전체 레벨',
   'back': '뒤로',
   'use': '이걸로 선택',

@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).zh = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).zh = { t: {
   'title': 'AVA 入门',
   'practice': '这是练习，内容均为虚构。',
-  'language': '语言',
-  'draftText': '翻译草稿',
   'home': '全部关卡',
   'back': '返回',
   'use': '选这个',

@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).th = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).th = { t: {
   'title': 'เรียนรู้ AVA',
   'practice': 'โหมดฝึก ไม่มีอะไรเกิดขึ้นจริง',
-  'language': 'ภาษา',
-  'draftText': 'คำแปลฉบับร่าง',
   'home': 'ทุกบท',
   'back': 'กลับ',
   'use': 'เลือกข้อนี้',

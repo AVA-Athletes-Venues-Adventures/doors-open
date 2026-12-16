@@ -7,7 +7,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:col
 :lang(th),:lang(ar),:lang(hi),:lang(km),:lang(my){--tight:0}
 html:lang(th) body,html:lang(ar) body,html:lang(hi) body,html:lang(km) body,html:lang(my) body{line-height:1.6}
 h1,h2,p,ol,ul,dl,dd,figure{margin:0;padding:0}ol,ul{list-style:none}
-button,select{font:inherit;color:inherit}
+button{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
 em{font-style:normal;color:var(--mint)}
 h1 em,h2 em{color:var(--mint)}h1.warn em{color:var(--amber)}
@@ -25,8 +25,16 @@ header{width:100%;max-width:1440px;margin-inline:auto;position:relative;z-index:
 #where{display:flex;align-items:center;gap:18px;flex:1;justify-content:center;font-size:16px}#where b{font-weight:650}
 .pips{display:flex;gap:6px}.pips i{width:24px;height:4px;border-radius:9px;background:#4A3B52;transition:background .3s}.pips .did{background:var(--mint)}.pips .cur{background:var(--text);width:40px}
 .side{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--soft)}
-#draft{color:var(--amber)}#draft:empty{display:none}
-select{height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--edge);background:var(--card);font-size:15px;max-width:150px}
+/* the language menu, with AVA's own measures */
+.langbox{position:relative;flex:none}
+#lang{height:44px;min-width:44px;padding:0 10px;border:1px solid transparent;border-radius:99px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:color .15s,border-color .15s}
+#lang:hover,#lang[aria-expanded=true]{border-color:var(--mint);color:var(--mint)}
+.mark{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:600;line-height:1;letter-spacing:0}.mark img{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--line);display:block}
+#lang .mark{font-size:14.4px}#lang .mark img{width:24px;height:24px}
+#langs{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:9;min-width:212px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);overflow-y:auto;overscroll-behavior:contain;animation:menu .15s ease-out}#langs[hidden]{display:none}
+#langs button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;font-size:14px;line-height:20px;color:var(--text);white-space:nowrap}
+#langs button:focus{background:rgba(6,233,163,.15);outline:none}#langs .mark{width:56px}#langs .ic{width:16px;height:16px;margin-inline-start:auto;color:var(--mint);display:none}#langs [aria-checked=true] .ic{display:block}
+@keyframes menu{from{opacity:0;transform:translateY(-8px) scale(.95)}}
 
 /* backgrounds */
 #scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
@@ -163,7 +171,7 @@ main h1{font-size:clamp(34px,4.4vw,56px);line-height:1.06;font-weight:750;letter
 :root{--pad:16px}
 header{flex-wrap:wrap;gap:2px 12px;padding-block:6px;min-height:56px}#home img{width:60px;height:26px}
 #where{order:3;flex:1 0 100%;justify-content:space-between;font-size:15px}#where:empty{display:none}.pips i{width:16px}.pips .cur{width:26px}
-.side{flex:1;justify-content:flex-end;gap:8px;font-size:13px;line-height:1.25}#practice{max-width:120px;text-align:end}select{max-width:112px;padding:0 8px;font-size:16px}
+.side{flex:1;justify-content:flex-end;gap:8px;font-size:13px;line-height:1.25}#practice{max-width:180px;text-align:end}#lang{padding:0 6px}
 main h1{font-size:34px}.sub{font-size:17px}
 .home,.hub{padding-top:8px}.hi{margin-bottom:16px}.ways{grid-template-columns:1fr;gap:12px}.ways .big{grid-column:auto}.big .art{height:128px}.big .name{font-size:27px}.deckart div{top:14px;width:180px;height:112px;margin-left:-90px}.deckart span{padding:24px 12px 8px;font-size:13px}.deckart span b{font-size:19px}.way{border-radius:24px}.way .info{padding-inline-start:18px}
 .ways li:not(.big) .way{flex-direction:row;align-items:stretch;min-height:112px}.ways li:not(.big) .art{width:104px;height:auto;flex:none}.ways li:not(.big) .photoart::after{background:linear-gradient(120deg,rgba(123,34,255,.2),transparent 60%)}.ways li:not(.big) .info{padding:12px 46px 12px 16px;font-size:15px}.ways li:not(.big) .name{font-size:21px}.ways li:not(.big) .way>.ic{inset-inline-end:14px;bottom:calc(50% - 12px)}[dir=rtl] .ways li:not(.big) .info{padding:12px 16px 12px 46px}

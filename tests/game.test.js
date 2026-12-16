@@ -145,6 +145,7 @@ test('every {number} in a text is one the level really has', () => {
 test('the language menu offers exactly the languages that exist', () => {
   const names = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8').match(/const NAMES = \{(.*?)\};/)[1].match(/\b[a-z]{2,3}(?=: ')/g);
   assert.deepStrictEqual(names.sort(), Object.keys(S).sort());
+  for (const l of names) assert(fs.existsSync(path.join(root, `assets/flags/${l}.svg`)), 'flag ' + l);
 });
 for (const lang of Object.keys(S)) test(`${lang}: complete, with the same numbers, labels and accents`, () => {
   assert.deepStrictEqual(Object.keys(S[lang].t).sort(), Object.keys(S.en.t).sort());

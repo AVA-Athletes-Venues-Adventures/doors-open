@@ -1,8 +1,6 @@
-(window.STRINGS = window.STRINGS || {}).ms = { status: 'draft', t: {
+(window.STRINGS = window.STRINGS || {}).ms = { t: {
   'title': 'Belajar AVA',
   'practice': 'Latihan. Semua di sini contoh sahaja.',
-  'language': 'Bahasa',
-  'draftText': 'Terjemahan draf',
   'home': 'Semua tahap',
   'back': 'Kembali',
   'use': 'Pilih ini',

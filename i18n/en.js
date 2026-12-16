@@ -1,10 +1,8 @@
 // The game's own words in English. Every other language is translated from this file.
 // [name] becomes AVA's own label in the same language. {name} becomes a number or a word. *word* is shown in the accent colour.
-(window.STRINGS = window.STRINGS || {}).en = { status: 'reviewed', t: {
+(window.STRINGS = window.STRINGS || {}).en = { t: {
   'title': 'Learn AVA',
   'practice': 'Practice. Nothing here is real.',
-  'language': 'Language',
-  'draftText': 'Draft translation',
   'home': 'All levels',
   'back': 'Back',
   'use': 'Use this',
