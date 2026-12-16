@@ -1,119 +1,120 @@
+// node --test tests/game.test.js
 const test = require('node:test');
-const assert = require('node:assert/strict');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const G = require('../js/game.js');
-const S = require('../i18n/strings.js');
-const A = require('../data/labels.js').labels;
+const root = path.join(__dirname, '..');
 
-const play = (s, ...acts) => acts.reduce((x, a) => G.step(x, typeof a === 'string' ? { type: a } : a), s);
-const set = (field, value) => ({ type: 'set', field, value });
-const toCompose = (round = 1) => play(G.start(round), { type: 'pick', value: 'yoga' }, 'meetDone', 'openEvents', 'create');
-const filled = (round, time, cap, city = 'bangkok', day = 'sat') => play(toCompose(round), set('name', 'X'), set('day', day), set('time', time), set('city', city), set('cap', cap));
-const live = (...a) => play(filled(...a), 'publish', 'copy', 'invite');
+const play = (level, answers) => {
+  let s = G.step(G.start(), { type: 'open', level });
+  while (!s.done) {
+    const c = G.card(s), at = s.at;
+    if (c.type === 'ask') s = G.step(s, { type: 'pick', v: answers[c.id] });
+    if (c.type === 'tables') (answers.tables || []).forEach((n) => { s = G.step(s, { type: 'table', n }); });
+    if (c.type === 'seat') s = G.step(s, { type: 'table', n: answers.mine });
+    s = G.step(s, { type: 'use' });
+    if (!s.done && s.at === at) throw new Error(`stuck at ${level}/${c.id}: ${s.stop}`);
+  }
+  return s;
+};
+const end = (level, a) => G.ending(play(level, a)).join(' ');
 
-test('publish refuses while something is missing', () => {
-  assert.equal(G.missing(toCompose().form), 2);
-  assert.equal(play(toCompose(), 'publish').toast, 'addTitle');
-  assert.equal(play(toCompose(), set('name', '  '), 'publish').toast, 'addTitle');
-  const named = play(toCompose(), set('name', 'X'));
-  assert.equal(play(named, 'publish').note, 'needDay');
-  assert.equal(play(named, set('day', 'sat'), 'publish').note, 'needTime');
-  assert.equal(G.missing(play(named, set('day', 'sat')).form), 0, 'the time has its own message');
+// Every path through every level.
+const ends = {};
+let paths = 0;
+for (const l of G.LEVELS) {
+  ends[l.id] = new Set();
+  const go = (s) => {
+    if (s.done) { ends[l.id].add(G.ending(s).join(' ')); paths += 1; return; }
+    const c = G.card(s);
+    if (c.type === 'review') { go(G.step(s, { type: 'use' })); return; }
+    if (c.type === 'tables') { for (const off of [[], [8], [1, 2, 8]]) go(G.step(off.reduce((x, n) => G.step(x, { type: 'table', n }), s), { type: 'use' })); return; }
+    if (c.type === 'seat') { const t = G.floor(G.answers(s)).open.find((x) => x.s >= c.size); go(G.step(G.step(s, { type: 'table', n: t.n }), { type: 'use' })); return; }
+    for (const x of G.options(s)) { const u = G.step(G.step(s, { type: 'pick', v: x.v }), { type: 'use' }); if (x.stop) assert.strictEqual(u.stop, x.stop); else go(u); }
+  };
+  go(G.step(G.start(), { type: 'open', level: l.id }));
+}
+
+test('every level can be finished, well and badly', () => {
+  for (const l of G.LEVELS) { const all = [...ends[l.id]]; assert(all.some((e) => e.startsWith('good')), l.id); assert(all.some((e) => e.startsWith('warn')), l.id); }
+  assert(paths > 100);
 });
-test('inviting to a draft, or without the link, reaches nobody', () => {
-  const draft = play(filled(1, 18, 6), 'invite');
-  assert.equal(draft.note, 'draftInvite');
-  assert.equal(draft.invited, false);
-  assert.equal(play(filled(1, 18, 6), 'publish', 'invite').note, 'noLink');
+test('the best answers give the best endings', () => {
+  assert.strictEqual(end('open', { what: 'event', kind: 'pick', city: 'list' }), 'good good');
+  assert.strictEqual(end('paid', { country: 'th', price: 590, card: 'now' }), 'good good');
+  assert.strictEqual(end('publish', { time: 19, cap: 60, tell: 'link', moved: 'edit', save: 'save' }), 'good full');
+  assert.strictEqual(end('team', { how: 'invite', email: 'own', role: 'staff' }), 'good good');
+  assert.strictEqual(end('door', { phone: 'search', again: 'ok', wrong: 'ask', walkin: 'qr' }), 'good good');
+  assert.strictEqual(end('venue', { spaces: 'both', price: 3000, evening: 'package', times: 'every' }), 'good good');
+  assert.strictEqual(end('answer', { friday: 'founders', studio: 'accept', pay: 'request' }), 'good founders');
+  assert.strictEqual(end('floor', { layout: 'mixed', tables: [8], rule: 'deposit', mine: 5 }), 'good good');
 });
-test('every round has at least two good endings that please different people, and no time suits all', () => {
-  for (const round of [1, 2]) {
-    const r = G.ROUNDS[round];
-    const res = r.times.map((h) => G.guests(live(round, h, r.seats)));
-    assert.ok(res.every((g) => g.rows.slice(0, 4).some((x) => !x.comes)), 'no perfect time');
-    const good = r.times.filter((h) => r.endings[h] !== 'small');
-    assert.ok(good.length >= 2);
-    const who = good.map((h) => G.guests(live(round, h, r.seats)).rows.filter((x) => x.comes).map((x) => x.id).join());
-    assert.equal(new Set(who).size, who.length);
+test('AVA refuses what AVA really refuses', () => {
+  assert.throws(() => play('open', { what: 'event', kind: 'skip' }), /selectOne/);
+  assert.throws(() => play('open', { what: 'event', kind: 'pick', city: 'empty' }), /cityNeeded/);
+  assert.throws(() => play('floor', { layout: 'mixed', tables: [5, 6, 7, 8, 11] }), /keepOne/);
+});
+test('the door counts add up', () => {
+  const d = G.door({ phone: 'search', wrong: 'ask', walkin: 'qr' });
+  assert.deepStrictEqual(d, { booked: 59, inside: 57, off: 0, away: 0 });
+});
+test('too many tickets are never hidden', () => {
+  const n = G.night({ time: 19, cap: 90 });
+  assert.deepStrictEqual([n.booked, n.over, n.sales], [72, 12, 42480]);
+});
+test('going back undoes: later answers stop counting', () => {
+  let s = G.step(G.start(), { type: 'open', level: 'publish' });
+  for (const v of [19, 90]) s = G.step(G.step(s, { type: 'pick', v }), { type: 'use' });
+  s = G.step(s, { type: 'goto', at: 0 });
+  assert.deepStrictEqual(G.answers(s), { time: 19 });
+});
+test('a new floor plan forgets the tables of the old one', () => {
+  let s = G.step(G.start(), { type: 'open', level: 'floor' });
+  s = G.step(G.step(s, { type: 'pick', v: 'mixed' }), { type: 'use' });
+  s = G.step(G.step(s, { type: 'table', n: 11 }), { type: 'use' });
+  s = G.step(G.step(s, { type: 'goto', at: 0 }), { type: 'pick', v: 'dinner' });
+  s = G.step(s, { type: 'use' });
+  assert.deepStrictEqual(s.pick, []);
+});
+test('no table seats more people than it has chairs', () => {
+  for (const layout of Object.keys(G.LAYOUTS)) for (const rule of ['free', 'deposit', 'minimum']) {
+    const f = G.floor({ layout, tables: [8], rule });
+    for (const t of f.all) if (typeof f.taken[t.n] === 'number') assert(f.taken[t.n] <= t.s);
+    assert(f.come <= f.guests && f.guests <= f.seats);
   }
 });
-test('edits reach guests only after saving', () => {
-  const e = play(live(1, 18, 6), 'menu', 'edit', set('cap', 9));
-  assert.equal(e.live.cap, 6);
-  assert.equal(play(e, 'leaveEdit').note, 'notSaved');
-  assert.equal(play(e, 'leaveEdit').live.cap, 6);
-  const saved = play(e, 'save');
-  assert.equal(saved.live.cap, 9);
-  assert.ok(G.guests(saved).rows.find((x) => x.id === 'ploy').comes);
-  const waiting = live(1, 18, 4);
-  assert.ok(!G.guests(waiting).rows.find((x) => x.id === 'ploy').comes);
-});
-test('too many spots means standing guests; wrong city or day means nobody', () => {
-  assert.equal(G.ending(live(1, 18, null)), 'crowded');
-  assert.equal(G.ending(live(2, 17, 10, 'phuket')), 'empty');
-  assert.equal(live(2, 17, 10, 'phuket').late, 'city');
-  assert.equal(G.ending(live(1, 18, 6, 'bangkok', 'fri')), 'empty');
-});
-test('following "Show me" always reaches the end, in both rounds and from any settings', () => {
-  const pick = { choices: { type: 'pick', value: 'music' }, 'field-name': set('name', 'X'), 'field-where': set('city', 'bangkok') };
-  for (const round of [1, 2]) for (const time of G.ROUNDS[round].times) for (const cap of [null, 4, 6, 8, 10, 15]) {
-    let s = G.start(round);
-    for (let i = 0; i < 40 && s.phase !== 'recap'; i++) {
-      const k = G.target(s);
-      const done = s.phase === 'edit';
-      const a = pick[k] || (k === 'field-when' ? (s.form.day ? set('time', time) : set('day', 'sat')) : k === 'field-cap' ? set('cap', done ? s.lateSeats || 8 : cap) : { type: k });
-      const c = G.coach(s);
-      assert.ok(c && S.en.t[c], `guide sentence ${c}`);
-      s = G.step(s, a);
+
+// ---------- words ----------
+globalThis.window = { STRINGS: {} };
+for (const f of fs.readdirSync(path.join(root, 'i18n'))) require(path.join(root, 'i18n', f));
+const S = globalThis.window.STRINGS;
+const AVA = new Function(fs.readFileSync(path.join(root, 'data/labels.js'), 'utf8') + ';return AVA_LABELS')().labels;
+const marks = (s, re) => (s.match(re) || []).sort().join();
+
+test('every ending, question and answer has its text', () => {
+  const t = S.en.t, need = (k) => assert(k in t, 'missing ' + k);
+  for (const l of G.LEVELS) {
+    ['t', 'd', 'l1', 'l2', 'l3', 'm1', 'm2', 'm3'].forEach((k) => need(`${l.id}.${k}`));
+    for (const e of ends[l.id]) { need(`${l.id}.end.${e.split(' ')[1]}`); need(`${l.id}.end.${e.split(' ')[1]}.s`); }
+    for (const c of l.cards) {
+      need(`${l.id}.${c.id}.q`); need(`${l.id}.${c.id}.s`);
+      if (Array.isArray(c.opts)) for (const x of c.opts) { need(`${l.id}.${c.id}.${x.v}.w`); if (x.stop) assert(x.stop in AVA.en || 'stop.' + x.stop in t); }
     }
-    assert.equal(s.phase, 'recap', `round ${round} ${time} ${cap}`);
   }
 });
-test('Thai is complete and every label exists in every language', () => {
-  const tags = (x) => (x.match(/\[\w+\]|\{\w+\}/g) || []).sort().join();
-  assert.deepEqual(Object.keys(S.th.t).sort(), Object.keys(S.en.t).sort());
-  for (const l in S) for (const k in S[l].t) {
-    assert.ok(k in S.en.t, `${l} ${k}`);
-    assert.equal(tags(S[l].t[k]), tags(S.en.t[k]), `${l} ${k}`);
-    for (const m of S[l].t[k].matchAll(/\[(\w+)\]/g)) assert.ok(A[l][m[1]], `${l} ${m[1]}`);
+test('the language menu offers exactly the languages that exist', () => {
+  const names = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8').match(/const NAMES = \{(.*?)\};/)[1].match(/\b[a-z]{2,3}(?=: ')/g);
+  assert.deepStrictEqual(names.sort(), Object.keys(S).sort());
+});
+for (const lang of Object.keys(S)) test(`${lang}: complete, with the same numbers, labels and accents`, () => {
+  assert.deepStrictEqual(Object.keys(S[lang].t).sort(), Object.keys(S.en.t).sort());
+  for (const [k, en] of Object.entries(S.en.t)) {
+    const s = S[lang].t[k];
+    assert(s && s.trim(), k);
+    assert.strictEqual(marks(s, /\{\w+\}/g), marks(en, /\{\w+\}/g), k);
+    assert.strictEqual(marks(s, /\[\w+\]/g), marks(en, /\[\w+\]/g), k);
+    assert.strictEqual((s.match(/\*/g) || []).length, (en.match(/\*/g) || []).length, k);
+    for (const m of s.match(/\[(\w+)\]/g) || []) assert(AVA[lang][m.slice(1, -1)], `${k} ${m}`);
   }
-  for (const l in A) assert.deepEqual(Object.keys(A[l]), Object.keys(A.en));
-});
-
-const edit = (s, ...acts) => play(s, 'menu', 'edit', ...acts, 'save');
-test('round 1 always teaches editing; round 2 always mentions the bench', () => {
-  for (const cap of [null, 4, 6, 9, 12]) assert.equal(G.coach(live(1, 18, cap)), 'late.more');
-  for (const cap of [null, 4, 8, 10, 15]) assert.ok(['late.fewer', 'benchFine'].includes(G.coach(live(2, 17, cap))));
-});
-test('the message after saving is true', () => {
-  const s = live(1, 18, 6);
-  assert.equal(edit(s, set('cap', 9)).note, 'savedLive');
-  assert.equal(edit(s, set('day', 'sun')).note, 'savedMoved');
-  assert.equal(edit(s, set('time', 19)).note, 'savedMoved');
-  assert.equal(edit(s, set('city', 'phuket')).note, 'savedLost');
-  assert.equal(edit(s).note, 'sameLive');
-  const fewer = edit(s, set('cap', 4));
-  assert.equal(fewer.note, 'savedFewer');
-  assert.ok(G.guests(fewer).rows.find((x) => x.id === 'nok').comes, 'a booking is never cancelled by a lower number');
-});
-test('the guide never says ready when the evening will go wrong', () => {
-  const clear = (s) => ({ ...s, note: null });
-  assert.equal(G.coach(clear(edit(live(1, 18, 6, 'bangkok', 'fri'), set('cap', 9)))), 'fix.day');
-  const cap15 = edit(live(2, 17, 15, 'phuket'), set('city', 'bangkok'));
-  assert.equal(G.coach(clear(cap15)), 'fix.cap');
-  assert.equal(G.target(clear(cap15)), 'menu');
-});
-test('endings match what happened and every person is accounted for', () => {
-  assert.equal(G.ending(live(1, 18, 4)), 'turnedAway');
-  assert.equal(G.ending(live(2, 19, 4)), 'turnedAway');
-  assert.equal(G.ending(edit(live(2, 19, 15), set('cap', 8))), 'lively');
-  for (const round of [1, 2]) for (const h of G.ROUNDS[round].times) for (const cap of [null, 4, 6, 8, 9, 10, 12, 15]) {
-    const s = live(round, h, cap), g = G.guests(s);
-    assert.equal(g.total, g.booked + g.strangers);
-    assert.ok(g.strangers >= 0 && S.en.t['end.' + G.ending(s)]);
-  }
-});
-test('reopening the link after inviting points to Close', () => {
-  const s = play(live(1, 18, 6), 'openShare');
-  assert.equal(G.target(s), 'closeShare');
-  assert.equal(G.coach(s), 'shareDone');
 });
