@@ -8,8 +8,8 @@
   const phone = window.matchMedia('(max-width: 859px)');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const played = new Set();
-  let lang = 'en', state = G.start(), shown = '', nudge = false, changed = 0, dive = 0;
-  const kept = {}; // unfinished levels, so that leaving one by accident loses nothing
+  let lang = 'en', state = G.start(), path = '', shown = '', nudge = false, changed = 0, dive = 0;
+  const kept = {}; // levels you left, so that leaving one by accident loses nothing
 
   // ---------- words ----------
   const raw = (k) => { const s = S[lang].t[k]; return s === undefined ? S.en.t[k] : s; };
@@ -35,24 +35,29 @@
   };
 
   // ---------- numbers and words of one level ----------
+  const show = (x) => (x === null || x === undefined ? '–' : typeof x === 'number' ? num(x) : x.b !== undefined ? money(x.b) : x.ava ? ava(x.ava) : t(`${state.level}.w.${x.w}`));
   const numbers = (a) => {
+    const l = G.level(state);
+    if (l && l.vals) return Object.fromEntries(Object.entries(l.vals(a)).map(([k, x]) => [k, show(x)]));
     const p = G.pay(a), n = G.night(a), d = G.door(a), b = G.booking(a), f = G.floor(a);
     return { guests: num(state.level === 'floor' ? f.guests : p.guests), price: money(state.level === 'paid' ? p.price : G.TICKET), booked: num(state.level === 'door' ? d.booked : n.booked), cap: num(n.cap), missed: num(n.missed), over: num(n.over), inside: num(d.inside), off: num(d.off), away: num(d.away), requests: num(G.requests(a)), rent: money(b.rent), founders: money(G.RENT.founders), yoga: money(G.RENT.yoga), film: money(G.RENT.film), studio: money(G.STUDIO), seats: num(f.seats), groups: num(f.groups), come: num(f.come), n: state.pick };
   };
   const BOTH = (k) => `${state.level}.${k}`;
   const optKey = (c, x) => `${state.level}.${c.id}.${x.v}`;
   function title(c, x) {
-    if (x.ava) return ava(x.ava);
+    if (x.ava) return fill(ava(x.ava), x.vars);
     if (x.raw) return x.raw;
     if (x.key) return t(BOTH(x.key));
-    if (has(optKey(c, x))) return plain(optKey(c, x));
+    if (has(optKey(c, x))) return plain(optKey(c, x), numbers(G.answers(state)));
     return c.id === 'time' ? clock(x.v) : c.id === 'price' ? money(x.v) : num(x.v);
   }
-  const note = (c, x, v) => (c.id === 'what' ? ava({ event: 'eventOrganiserIs', venue: 'venueIs', brand: 'brandIs' }[x.v]) : has(optKey(c, x) + '.n') ? plain(optKey(c, x) + '.n', v) : '');
+  const note = (c, x, v) => (state.level === 'open' && c.id === 'what' ? ava({ event: 'eventOrganiserIs', venue: 'venueIs', brand: 'brandIs' }[x.v]) : has(optKey(c, x) + '.n') ? plain(optKey(c, x) + '.n', v) : '');
 
   // Three numbers for each level: [label, value, small note, tone].
   function meters(a) {
     const none = '–', v = numbers(a), m = (i, value, small, tone) => ({ label: t(BOTH('m' + i)), value, small: small === undefined ? (has(BOTH(`m${i}.n`)) ? plain(BOTH(`m${i}.n`), v) : '') : small, tone });
+    const l = G.level(state);
+    if (l.meters) return l.meters(a, state.done ? 'end' : G.card(state).id).map(([x, tone, small], i) => m(i + 1, show(x), small ? t(BOTH(`m${i + 1}.${small}`)) : undefined, tone));
     switch (state.level) {
       case 'open': {
         const n = (a.what ? 1 : 0) + (a.kind === 'pick' ? 1 : 0) + (a.city && a.city !== 'empty' ? 1 : 0);
@@ -148,7 +153,7 @@
     const before = c && state.pick !== null ? meters(G.answers({ ...state, pick: null })) : now;
     const cells = now.map((m, i) => { const old = before[i].value, moved = old !== m.value && m.value !== '–' && /[1-9]/.test(old); return `<div class="meter ${m.tone || ''}" aria-atomic="true"><span class="lab">${esc(m.label)}</span><strong>${esc(m.value)}</strong><span class="small">${moved ? `<s>${esc(t('was', { x: old }))}</s>` : m.small && m.small[0] === '<' ? m.small : esc(m.small || '')}</span></div>`; }).join('');
     let main;
-    if (!c) { const n = G.next(state); main = n ? `<button type="button" class="go" data-do="next">${n.scene !== G.level(state).scene ? icon('zoom') : ''}<span>${esc(t(n.scene !== G.level(state).scene ? 'zoom' : 'next'))}</span>${icon('go', 'flip')}</button>` : `<button type="button" class="go" data-do="home"><span>${esc(t('home'))}</span>${icon('grid')}</button>`; } else {
+    if (!c) { const n = G.next(state); main = n ? `<button type="button" class="go" data-do="next">${n.scene !== G.level(state).scene ? icon('zoom') : ''}<span>${esc(t(n.scene !== G.level(state).scene ? 'zoom' : 'next'))}</span>${icon('go', 'flip')}</button>` : `<button type="button" class="go" data-do="path" data-path="${G.level(state).path}"><span>${esc(t('home'))}</span>${icon('grid')}</button>`; } else {
       const last = state.at === G.deck(state).length - 1, wait = c.type !== 'review' && state.pick === null;
       main = `<button type="button" class="go" data-do="use" aria-disabled="${wait}">${c.type === 'review' ? icon('spark') : ''}<span>${esc(c.go ? ava(c.go) : t(last ? 'see' : 'use'))}</span>${c.type === 'review' ? '' : icon('go', 'flip')}</button>`;
     }
@@ -189,25 +194,33 @@
 
   // ---------- pages ----------
   const row = (l, i) => `<li><button type="button" class="row" data-do="open" data-level="${l.id}"><span class="no">${played.has(l.id) ? icon('check') : i + 1}</span><span class="tx"><b>${esc(t(l.id + '.t'))}</b><small>${esc(t(l.id + '.d'))}</small>${l.preview ? `<span class="idea">${esc(t('preview'))}</span>` : ''}</span><span class="vh">${played.has(l.id) ? esc(t('played')) : ''}</span>${icon('go', 'flip')}</button></li>`;
+  const cityArt = () => { const c = window.City.ground(true), v = window.City.live(true, { asks: 7, lit: 0.9, open: true }); return `<div class="art cityart" aria-hidden="true">${c.far}${v.under}${c.near}${v.top}</div>`; };
+  const deckArt = () => `<div class="art deckart" aria-hidden="true">${['yoga', 'hyrox', 'padel'].map((x) => `<div>${photo(x)}</div>`).join('')}<div>${photo('business')}<span><b>${esc(t('event.name'))}</b>${esc(t('event.date'))}, ${clock(19)}</span></div></div>`;
+  const art = (p) => (p.id === 'event' ? deckArt() : p.id === 'venue' ? cityArt() : `<div class="art photoart" aria-hidden="true">${photo(p.photo)}</div>`);
+  const levelsOf = (p) => G.LEVELS.filter((l) => l.path === p.id);
+  // First page: six kinds of people. One tap, then only the levels for that job.
   function home() {
-    const part = (p) => G.LEVELS.filter((l) => l.path === p).map(row).join('');
-    const c = window.City.ground(true), v = window.City.live(true, { asks: 7, lit: 0.9, open: true });
-    return `<div class="home"><div class="hi"><h1 id="q" tabindex="-1">${rich('home.h')}</h1><p class="sub">${rich('home.s')}</p></div>
-<section class="path"><div class="art deckart" aria-hidden="true"><div>${photo('yoga')}</div><div>${photo('hyrox')}</div><div>${photo('padel')}</div><div>${photo('business')}<span><b>${esc(t('event.name'))}</b>${esc(t('event.date'))}, ${clock(19)}</span></div></div><div class="info"><h2>${rich('path.event')}</h2><p>${rich('path.event.s')}</p><ol>${part('event')}</ol></div></section>
-<section class="path"><div class="art cityart" aria-hidden="true">${c.far}${v.under}${c.near}${v.top}</div><div class="info"><h2>${rich('path.venue')}</h2><p>${rich('path.venue.s')}</p><ol>${part('venue')}</ol></div></section></div>`;
+    const way = (p) => { const n = levelsOf(p), did = n.filter((l) => played.has(l.id)).length; return `<li class="${p.id === 'event' || p.id === 'venue' ? 'big' : ''}"><button type="button" class="way" data-do="path" data-path="${p.id}">${art(p)}<span class="info"><b class="name">${rich('path.' + p.id)}</b><span>${rich(`path.${p.id}.s`)}</span><span class="count">${did === n.length ? icon('check') : ''}${esc(t('levels', { n: num(n.length) }))}${did === n.length ? `<span class="vh">, ${esc(t('played'))}</span>` : ''}</span></span>${icon('go', 'flip')}</button></li>`; };
+    return `<div class="home"><div class="hi"><h1 id="q" tabindex="-1">${rich('home.q')}</h1><p class="sub">${rich('home.hint')}</p></div><ul class="ways">${G.PATHS.map(way).join('')}</ul></div>`;
   }
+  function pathPage() {
+    const p = G.PATHS.find((x) => x.id === path), n = levelsOf(p), parts = Object.entries(p.parts);
+    return `<div class="hub"><div class="side-art">${art(p)}<div class="info"><h1 id="q" tabindex="-1">${rich('path.' + p.id)}</h1><p class="sub">${rich(`path.${p.id}.s`)}</p><button type="button" class="link" data-do="home">${icon('back', 'flip')}<span>${esc(t('paths'))}</span></button></div></div>
+<div class="lists">${parts.map(([k, ids]) => `<section>${k === 'all' ? '' : `<h2>${esc(t('part.' + k))}</h2>`}<ol>${ids.map((id) => row(n.find((l) => l.id === id), n.findIndex((l) => l.id === id))).join('')}</ol></section>`).join('')}</div></div>`;
+  }
+  const FAN = { club: ['running', 'beach', 'padel', 'climbing'], service: ['running', 'hyrox', 'yoga', 'cycling'], brand: ['yoga', 'volleyball', 'running', 'skyline'], guest: ['beach', 'volleyball', 'running', 'skyline'] };
   function levelPage() {
     const l = G.level(state), q = state.done ? ending() : question(), chips = state.done || G.card(state).type === 'review' ? '' : answered(false);
     const badge = l.preview ? `<span class="idea">${esc(t('preview'))}</span>` : '';
     if (l.scene === 'deck') {
-      const fan = ['yoga', 'hyrox', 'running', 'padel'].map((x) => (x === l.photo ? 'business' : x));
+      const fan = (FAN[l.path] || ['yoga', 'hyrox', 'running', 'padel']).map((x) => (x === l.photo ? 'business' : x));
       return `<div class="table">${fan.map((x) => `<div class="fan" aria-hidden="true">${photo(x)}</div>`).join('')}<article class="card ${state.done ? 'over' : ''}" id="card"><div class="face">${photo(l.photo)}${chips}<div class="text">${q.head}${q.body}</div></div></article></div>`;
     }
     return `<div class="split ${l.scene}"><div class="head">${badge}${q.head}</div>${l.scene === 'room' ? `<figure id="plan">${plan()}</figure>` : '<div class="gap"></div>'}<div class="panel">${chips}${q.body}</div></div>`;
   }
   function top() {
     const l = G.level(state), n = l ? G.deck(state).length : 0;
-    $('home').setAttribute('aria-label', 'AVA. ' + t('home'));
+    $('home').setAttribute('aria-label', 'AVA. ' + t('paths'));
     $('where').innerHTML = l ? `<b>${esc(t(l.id + '.t'))}</b><span class="pips" role="img" aria-label="${Math.min(state.at + 1, n)} / ${n}">${Array.from({ length: n }, (_, i) => `<i class="${state.done || i < state.at ? 'did' : i === state.at ? 'cur' : ''}"></i>`).join('')}</span>` : '';
     $('practice').textContent = t('practice');
     $('langLabel').textContent = t('language');
@@ -215,14 +228,14 @@
   }
 
   function render(focus) {
-    const key = [state.level, state.at, state.done, lang].join();
+    const key = [state.level || 'p-' + path, state.at, state.done, lang].join();
     if (key === shown) { if (state.level) patch(); return; }
-    const was = shown.split(',')[0]; shown = key; nudge = false; changed = performance.now();
+    const was = shown.split(',')[0], page = state.level || 'p-' + path; shown = key; nudge = false; changed = performance.now();
     if (state.done) played.add(state.level);
-    document.title = (state.level ? t(state.level + '.t') + ' · ' : '') + t('title') + ' · AVA';
+    document.title = (state.level ? t(state.level + '.t') + ' · ' : path ? plain('path.' + path) + ' · ' : '') + t('title') + ' · AVA';
     top(); scene(state.done);
-    $('main').innerHTML = state.level ? levelPage() : home();
-    $('main').classList.toggle('new', was !== (state.level || ''));
+    $('main').innerHTML = state.level ? levelPage() : path ? pathPage() : home();
+    $('main').classList.toggle('new', was !== page);
     $('dock').hidden = !state.level;
     $('dock').innerHTML = state.level ? dock() : '';
     settle();
@@ -251,16 +264,20 @@
   }
 
   // ---------- what the player does ----------
-  const leave = (next) => { if (state.level && state.level !== next && !state.done && (state.at > 0 || state.pick !== null)) kept[state.level] = state; };
+  const leave = (next) => { if (state.level && state.level !== next && (state.at > 0 || state.pick !== null)) kept[state.level] = state; };
   const enter = (id) => { leave(id); if (kept[id]) { state = kept[id]; delete kept[id]; } else state = G.step(state, id ? { type: 'open', level: id } : { type: 'home' }); };
   const stay = () => { clearTimeout(dive); $('main').classList.remove('leave'); $('scene').classList.remove('dive'); };
+  const address = () => state.level || (path ? 'for-' + path : '');
+  const isPath = (h) => G.PATHS.some((p) => 'for-' + p.id === h);
   function act(a) {
-    const before = state;
+    const before = state, from = address();
     stay();
-    if (a.type === 'open' || a.type === 'home') enter(a.level || ''); else { if (a.type === 'back' && state.at === 0) leave(''); state = G.step(state, a); }
+    if (a.type === 'open') { if (kept[a.level] && kept[a.level].done) delete kept[a.level]; enter(a.level); }
+    else if (a.type === 'home' || a.type === 'path') { path = a.path || ''; enter(''); } else { if (a.type === 'back' && state.at === 0) { leave(''); path = G.level(state).path; } state = G.step(state, a); }
+    if (state.level) path = G.level(state).path;
     nudge = a.type === 'use' && state === before && !!G.card(state);
-    if (before.level !== state.level) { const h = state.level ? '#' + state.level : location.pathname + location.search; if (location.hash.slice(1) !== (state.level || '')) history.pushState(null, '', h); }
-    render(before.at !== state.at || before.level !== state.level || before.done !== state.done);
+    if (from !== address()) history.pushState(null, '', address() ? '#' + address() : location.pathname + location.search);
+    render(from !== address() || before.at !== state.at || before.level !== state.level || before.done !== state.done);
   }
   function onward() {
     const n = G.next(state);
@@ -277,12 +294,15 @@
     if (d.do === 'next') onward();
     else if (d.do === 'pick') act({ type: 'pick', v: G.options(state).find((x) => String(x.v) === d.v).v });
     else if (d.do === 'table') act({ type: 'table', n: +d.n });
-    else act({ type: d.do, level: d.level, at: d.at === undefined ? undefined : +d.at });
+    else act({ type: d.do, level: d.level, path: d.path, at: d.at === undefined ? undefined : +d.at });
   });
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('g[data-do]')) { e.preventDefault(); e.target.closest('g').dispatchEvent(new MouseEvent('click', { bubbles: true })); }
   });
-  const follow = () => { const id = location.hash.slice(1); stay(); if ((state.level || '') !== id) { enter(G.LEVELS.some((l) => l.id === id) ? id : ''); } $('dock').hidden = !state.level; render(true); };
+  const follow = () => { const id = location.hash.slice(1), was = address(); stay(); if (address() !== id) { enter(G.LEVELS.some((l) => l.id === id) ? id : ''); path = state.level ? G.level(state).path : isPath(id) ? id.slice(4) : ''; } $('dock').hidden = !state.level; render(true);
+    const b = !state.level && was && was !== address() && document.querySelector(`[data-level="${was}"],[data-path="${was.slice(4)}"]`);
+    if (b) b.focus(); // back where the player came from
+  };
   window.addEventListener('popstate', follow);
   window.addEventListener('hashchange', follow);
   phone.addEventListener('change', () => { if (state.level) { scene(false); settle(); } });
@@ -307,6 +327,6 @@
   const asked = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
   const mine = (navigator.languages || []).map((l) => l.toLowerCase().split('-')[0].replace('tl', 'fil')).find((l) => NAMES[l]);
   const first = location.hash.slice(1);
-  if (G.LEVELS.some((l) => l.id === first)) state = G.step(state, { type: 'open', level: first });
+  if (G.LEVELS.some((l) => l.id === first)) { state = G.step(state, { type: 'open', level: first }); path = G.level(state).path; } else if (isPath(first)) path = first.slice(4);
   speak(NAMES[asked] ? asked : mine || 'en');
 })();

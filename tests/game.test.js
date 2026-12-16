@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const G = require('../js/game.js');
+const G = require('../js/more.js');
 const root = path.join(__dirname, '..');
 
 const play = (level, answers) => {
@@ -99,9 +99,48 @@ test('every ending, question and answer has its text', () => {
     for (const e of ends[l.id]) { need(`${l.id}.end.${e.split(' ')[1]}`); need(`${l.id}.end.${e.split(' ')[1]}.s`); }
     for (const c of l.cards) {
       need(`${l.id}.${c.id}.q`); need(`${l.id}.${c.id}.s`);
+      if (l.meters && Array.isArray(c.opts)) for (const x of c.opts) { need(`${l.id}.${c.id}.${x.v}.n`); if (!x.ava && typeof x.v === 'string') need(`${l.id}.${c.id}.${x.v}`); if (x.ava) assert(AVA.en[x.ava], x.ava); }
       if (Array.isArray(c.opts)) for (const x of c.opts) { need(`${l.id}.${c.id}.${x.v}.w`); if (x.stop) assert(x.stop in AVA.en || 'stop.' + x.stop in t); }
     }
   }
+});
+test('the new levels: best answers, best endings', () => {
+  const best = {
+    draft: { tell: 'full', place: 'add', edits: 'one', finish: 'open' }, sell: { early: 'limit', code: 'max', nina: 'sign', partner: 'link' },
+    spons: { brand: 'coffee', say: 'clear', sent: 'publish', wish: 'change', settle: 'card' }, refund: { rule: 'days', mali: 'auto', chai: 'refund', speaker: 'move' },
+    run: { accept: 75, job: 'list', news: 'notify', thanks: 'all', once: 'copy' }, club: { who: 'review', fee: 'month', stripe: 'first', event: 'add' },
+    members: { mina: 'instead', card: 'complete', ben: 'move', leo: 'block' }, page: { what: 'clear', charge: 'fixed', free: 'weekend' },
+    job: { rate: 'hourly', same: 'decline', money: 'ava' }, offer: { hold: 'money', want: 'terms', reach: 'offer', more: 'change', settle: 'ava' },
+    ticket: { find: 'view', how: 'account', seats: 'three', pay: 'now' }, plans: { friend: 'pass', moved: 'keep', leo: 'own' }, ask: { full: 'request', hotel: 'wait', pay: 'now' },
+  };
+  for (const [id, a] of Object.entries(best)) assert.strictEqual(end(id, a), 'good good', id);
+});
+test('the money in the new levels adds up', () => {
+  assert.deepStrictEqual(G.sale({ early: 'limit', code: 'max', nina: 'sign', partner: 'link' }), { guests: 55, sales: 28116, share: 472, cost: 472 });
+  assert(G.sale({ early: 'all', code: 'max', nina: 'sign', partner: 'link' }).sales < 28116);
+  assert.deepStrictEqual(G.back({ rule: 'days', mali: 'auto', chai: 'refund', speaker: 'unpublish' }), { sold: 0, given: 52 * 590, fee: 0 });
+  assert.deepStrictEqual(G.job({ rate: 'hourly', same: 'decline', money: 'ava' }), { agreed: 8000, paid: 8000, fee: 400 });
+});
+test('every path leads to its own levels, and every level is on one path', () => {
+  assert.deepStrictEqual(G.PATHS.flatMap((p) => Object.values(p.parts).flat()), G.LEVELS.map((l) => l.id));
+  assert.strictEqual(new Set(G.LEVELS.map((l) => l.id)).size, 21);
+});
+test('every word the numbers can show has its text', () => {
+  const t = S.en.t;
+  for (const l of G.LEVELS.filter((x) => x.meters)) {
+    const look = (s) => {
+      const a = G.answers(s), list = l.meters(a, s.done ? 'end' : G.card(s).id);
+      assert.strictEqual(list.length, 3);
+      list.forEach(([x, , small], i) => { if (x && x.w) assert(`${l.id}.w.${x.w}` in t, `${l.id}.w.${x.w}`); if (x && x.ava) assert(x.ava in AVA.en, x.ava); if (small) assert(`${l.id}.m${i + 1}.${small}` in t); const n = x && typeof x === 'object' && 'b' in x ? x.b : x; if (typeof n === 'number') assert(n >= 0 && Number.isFinite(n), l.id); });
+      if (s.done) return;
+      if (G.card(s).type === 'review') { look(G.step(s, { type: 'use' })); return; }
+      for (const x of G.options(s)) { const p = G.step(s, { type: 'pick', v: x.v }); l.meters(G.answers(p), G.card(p).id); look(G.step(p, { type: 'use' })); }
+    };
+    look(G.step(G.start(), { type: 'open', level: l.id }));
+  }
+});
+test('every {number} in a text is one the level really has', () => {
+  for (const l of G.LEVELS.filter((x) => x.vals)) { const have = Object.keys(l.vals({})); for (const [k, s] of Object.entries(S.en.t)) if (k.startsWith(l.id + '.')) for (const m of s.match(/\{(\w+)\}/g) || []) assert(have.includes(m.slice(1, -1)), `${k} ${m}`); }
 });
 test('the language menu offers exactly the languages that exist', () => {
   const names = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8').match(/const NAMES = \{(.*?)\};/)[1].match(/\b[a-z]{2,3}(?=: ')/g);

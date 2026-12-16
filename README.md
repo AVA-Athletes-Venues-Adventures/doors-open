@@ -1,6 +1,6 @@
 # Learn AVA
 
-A short practice game for learning [AVA](https://www.ava-fit.com). Choose what you do, run a practice event or a practice venue, and see what your choices change.
+A short practice game for learning [AVA](https://www.ava-fit.com). Choose what you do, make a few decisions, and see what they change. There are 21 short levels for organisers, venues, communities, service providers, brands and guests.
 
 **Play:** https://ava-athletes-venues-adventures.github.io/doors-open/
 
@@ -8,13 +8,14 @@ Nothing in the game touches a real AVA account. It has no sign-in, and the game'
 
 ## Levels
 
-| I run events | I run a venue |
+| Path | Levels |
 | --- | --- |
-| 1. Open your business | 1. Open your venue |
-| 2. Get ready to be paid | 2. Answer the requests |
-| 3. Publish your event | 3. Plan the floor (an idea, not in AVA yet) |
-| 4. Share the work | |
-| 5. Check in your guests | |
+| I run events (`#for-event`) | Open your business, Get ready to be paid, Let AVA AI write the draft, Publish your event, Share the work, Sell more tickets, Win a sponsor, When a guest cancels, Check in your guests, Run the evening |
+| I run a venue (`#for-venue`) | Open your venue, Answer the requests, Plan the floor (an idea, not in AVA yet) |
+| I lead a community (`#for-club`) | Open your community, Look after your members |
+| I offer a service (`#for-service`) | Show what you offer, Say yes to a job |
+| I run a brand (`#for-brand`) | Sponsor an event |
+| I go to events (`#for-guest`) | Get your tickets, When plans change, Ask for a place |
 
 Every level is open from the start and takes a minute or two. A link can open one level in one language, for example `?lang=th#publish`.
 
@@ -43,6 +44,7 @@ node --test tests/game.test.js
 ## Where things are
 
 - `js/game.js`: the rules and levels, with no page code
+- `js/more.js`: more levels, and the six paths on the first page
 - `js/app.js`: the page
 - `js/city.js` and `js/room.js`: the drawn city and the floor plan
 - `i18n/`: the words, one file per language
